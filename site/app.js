@@ -310,7 +310,8 @@ async function paginaProjeto(uf, nome, depId) {
     : `Não dá para saber por aqui. A votação com registro foi ${esc((tv?.nome || "uma votação").toLowerCase())}, em ${dataBR(v.data)}. Confira a situação atual na página oficial, no fim desta tela.`;
   const linkOficial = `https://www.camara.leg.br/proposicoesWeb/fichadetramitacao?idProposicao=${esc(idProposicao(p))}`;
   const lin = (a, b) => `<div class="row" style="grid-template-columns:minmax(0,40%) minmax(0,1fr)"><span class="pt">${a}</span><span>${b}</span></div>`;
-  $("app").innerHTML = `<a class="back" href="${dep ? `#${uf}/d/${dep.id}` : `#${uf}/votacoes`}">${dep ? "← " + esc(dep.nome.split(" ")[0]) : "← Votações"}</a>
+  const vt = voltaProj(uf);
+  $("app").innerHTML = `<a class="back" href="${dep ? `#${uf}/d/${dep.id}` : vt[0]}">${dep ? "← " + esc(dep.nome.split(" ")[0]) : "← " + vt[1]}</a>
   <div class="kick" style="margin-top:10px">${I.area ? esc(I.area) + " · " : ""}Câmara dos Deputados · ${esc(p.nome)}</div>
   <h1 style="font-size:clamp(26px,6vw,36px)">${esc(I.apelido || p.nome)}</h1>
   <p class="situ"><b>Situação:</b> ${esc(situacaoProj(p))}</p>
@@ -851,7 +852,13 @@ document.addEventListener("click", e => {
   if (sh) { compartilhar(location.hash.slice(1).split("/")[0], sh.dataset.share); }
 });
 document.addEventListener("change", e => { if (e.target.matches("[data-ir]") && e.target.value) location.hash = e.target.value; });
-addEventListener("hashchange", () => { buscaG = location.hash.endsWith("/busca") ? buscaG : ""; busca = ""; buscaGasto = ""; buscaDic = ""; filtroVoto = "todos"; cidAba = null; propAba = "cand"; areaSel = ""; buscaCand = ""; rota(); });
+let deOnde = "";
+function voltaProj(uf) {
+  const m = deOnde.match(/^#([A-Z]{2})\/(noticias|nt|n|busca|votacoes|vt)(\/|$)/);
+  if (!m || m[1] !== uf) return [`#${uf}/votacoes`, "Votações"];
+  return [deOnde, {noticias: "Início", nt: "Início", n: "Notícia", busca: "Busca", votacoes: "Votações", vt: "Votações"}[m[2]]];
+}
+addEventListener("hashchange", e => { const ant = new URL(e.oldURL).hash; if (!/^#[A-Z]{2}\/p\//.test(ant)) deOnde = ant; buscaG = location.hash.endsWith("/busca") ? buscaG : ""; busca = ""; buscaGasto = ""; buscaDic = ""; filtroVoto = "todos"; cidAba = null; propAba = "cand"; areaSel = ""; buscaCand = ""; rota(); });
 json("dados/resumo.json").then(r => { $("upd").textContent = "Dados atualizados em " + new Date(r.atualizado).toLocaleString("pt-BR") + "."; }).catch(() => {});
 rota();
 }
