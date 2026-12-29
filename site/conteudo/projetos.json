@@ -810,10 +810,52 @@
   ]
  },
  "PL 4675/2025": {
-  "apelido": "Regras pras grandes empresas de internet",
+  "apelido": "Regras pras grandes empresas de internet (PL das big techs)",
   "area": "Direitos",
-  "muda": "Cria regras e fiscalização pras grandes plataformas digitais (Google, Apple, Meta, Amazon) não abusarem do tamanho delas.",
-  "oque": "Muda a lei do Cade para criar regras especiais para empresas de relevância sistêmica em mercados digitais."
+  "muda": "Cria um setor novo no Cade, o órgão que fiscaliza a concorrência, só pra vigiar as gigantes da internet (Google, Apple, Meta, Amazon, Microsoft). O Cade vai poder escolher quais empresas entram nessa lista e dar regras pra cada uma, como não favorecer os próprios produtos e mostrar como cobram as taxas. Quem descumprir leva multa. Não é imposto novo.",
+  "oque": "Muda a lei do Cade pra criar regras especiais pras empresas digitais muito grandes, chamadas de \"relevância sistêmica\". Só entram grupos que faturam mais de R$ 5 bilhões por ano no Brasil ou R$ 50 bilhões no mundo, e cada empresa só é enquadrada depois de um processo, com direito de defesa.",
+  "afetados": [
+   "As gigantes da internet que passarem do limite de faturamento",
+   "Quem anuncia no Google, Facebook e Instagram",
+   "Lojistas que vendem em marketplace grande e quem tem aplicativo nas lojas da Apple e do Google",
+   "Quem usa esses serviços no dia a dia e criadores de conteúdo"
+  ],
+  "napratica": [
+   "As empresas vão ter custo pra se adaptar às regras. Representantes do setor dizem que esse custo pode ser repassado pra quem usa: anúncio mais caro, taxa maior pra lojista de marketplace ou menos coisa grátis",
+   "Quem vive de anúncio ou vende pela internet pode sentir primeiro, se o preço do anúncio ou da taxa de venda subir",
+   "Funções novas dos aplicativos podem demorar mais pra chegar no Brasil ou nem chegar. Na Europa, que tem lei parecida, algumas funções foram lançadas mais tarde por causa das regras",
+   "Por outro lado, se o Cade obrigar as gigantes a abrir espaço pra outras empresas, pode baixar a taxa cobrada de quem vende app ou produto e aparecer mais opção pro consumidor",
+   "O efeito real depende de quais regras o Cade vai dar pra cada empresa, e isso só vai ser decidido depois que a lei estiver valendo"
+  ],
+  "melhora": [
+   "O Cade pode agir antes do estrago, em vez de esperar anos por um processo",
+   "Pequenas empresas e lojistas podem ganhar espaço contra as gigantes",
+   "Mais transparência sobre como as plataformas cobram taxas e ordenam resultados"
+  ],
+  "piora": [
+   "Custo de adaptação pode ir parar no preço de anúncios, taxas e serviços",
+   "Funções e produtos novos podem demorar mais a chegar no Brasil",
+   "Muito poder de decisão fica com o Cade, um órgão do governo"
+  ],
+  "valendo": "Ainda não. A Câmara aprovou em 3 de dezembro de 2026 e o projeto foi pro Senado. Se o Senado mudar o texto, volta pra Câmara. Depois ainda precisa da sanção do presidente.",
+  "fontes": [
+   {
+    "nome": "Agência Câmara (projeto)",
+    "url": "https://www.camara.leg.br/noticias/1204382-projeto-permite-processos-no-cade-para-proteger-concorrencia-em-mercados-digitais"
+   },
+   {
+    "nome": "Agência Câmara (debate sobre custos)",
+    "url": "https://www.camara.leg.br/noticias/1271941-governo-defende-regulacao-cirurgica-de-plataformas"
+   },
+   {
+    "nome": "Teletime",
+    "url": "https://teletime.com.br/03/12/2026/camara-pl-dos-mercados-digitais-2/"
+   },
+   {
+    "nome": "Mobile Time",
+    "url": "https://www.mobiletime.com.br/?p=868920"
+   }
+  ]
  },
  "PL 4709/2025": {
   "apelido": "Combate ao golpe do falso advogado",
