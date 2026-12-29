@@ -12,7 +12,8 @@
         {"nome": "Brasil de Fato", "url": "https://www.brasildefato.com.br/2026/11/16/entenda-o-que-preve-o-plp-do-ajuste-fiscal-e-quais-pontos-ainda-serao-votados/"},
         {"nome": "A Crítica", "url": "https://acritica.net/economia/ajuste-fiscal-camara-votacao-segunda-relator-sem-mudancas-lei-kandir-ms/"},
         {"nome": "Dados Abertos da Câmara", "url": "https://dadosabertos.camara.leg.br/"}
-      ]
+      ],
+      "votacao": "PLP 299/2026"
     },
     {
       "data": "2026-11-17T12:00:00",
