@@ -174,6 +174,28 @@ details.aba[open]>summary{border-bottom:1px solid var(--line);margin-bottom:10px
 .meures details{box-shadow:none}
 @keyframes pisca{0%{box-shadow:0 0 0 0 rgba(201,162,39,.7)}100%{box-shadow:0 0 0 14px rgba(201,162,39,0)}}
 .pisca{animation:pisca 1.2s ease-out 2}
+/* v27: início, blocos, acompanhar, acessibilidade */
+.impacto{display:block;background:light-dark(#fff6d1,#2a2410);color:inherit;border-radius:14px;padding:14px 16px}
+.impacto p{margin:2px 0 0;font:400 16.5px/1.5 Inter,system-ui,sans-serif}
+.situ{margin:0 0 10px;font-size:15px;line-height:1.45}.situ b{font-weight:600}
+.proj .imp{margin:0 0 10px;color:var(--mute);font-size:15.5px;line-height:1.45}
+.proj h3{margin:4px 0 8px}
+.destaque .news{border:2px solid var(--gold)}
+.bloco{margin-top:22px}.bloco h2{font-size:21px;margin:0 0 8px}
+.itens{margin:0;padding-left:20px}.itens li{margin:0 0 8px;line-height:1.5;font-size:16.5px}
+.acoes{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}
+.btn2{min-height:44px;padding:9px 16px;border-radius:999px;border:1.5px solid var(--navy2);background:var(--card);color:var(--ink);font:600 14.5px Inter,system-ui,sans-serif;cursor:pointer}
+.btn2.on{background:var(--navy);border-color:var(--navy);color:#fff}
+#aviso{position:fixed;left:50%;bottom:calc(var(--nav) + env(safe-area-inset-bottom) + 14px);transform:translateX(-50%) translateY(20px);opacity:0;pointer-events:none;background:var(--navy);color:#fff;padding:12px 16px;border-radius:14px;font-size:15px;max-width:min(92vw,520px);z-index:40;transition:.2s}
+#aviso.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.hbtn{color:#fff}
+.hbtn svg{display:block}
+.opcao .ic svg{color:var(--gold)}
+.bnav .in{height:auto;min-height:var(--nav)}
+a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px;border-radius:8px}
+.card,.news,.proj,.hero,.stat,.soon,.opcao,.uf,.kpi,details{box-shadow:0 1px 3px rgba(12,20,36,.06)}
+.err{padding:18px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+@media (max-width:440px){.top .in{gap:8px;padding:0 12px}.top.sub .logo{display:none}.hbtn{width:38px;height:38px}}
 /* v25: notícias, seletor de estado, navegação */
 .news h3 a{color:inherit;text-decoration:none}
 .news h3{font-size:21px;margin:6px 0 8px}
@@ -197,12 +219,12 @@ footer{font-size:12.5px;color:var(--mute);padding:22px 0 8px;border-top:1px soli
 </style>
 </head>
 <body>
-<div class="top"><div class="in"><a class="hback" id="hback" href="#inicio" hidden aria-label="Voltar">←</a><a class="logo" href="#"><i>?</i><span>Cadê Meu <b>Político</b></span></a><a class="hbtn push" href="#dic" aria-label="Dicionário da política" title="Dicionário">📖</a><a class="hbtn" href="#sugestao" aria-label="Dar uma sugestão" title="Sugestão">💬</a><a class="ufpill" id="ufpill" href="#inicio" aria-label="Trocar estado" hidden></a></div></div>
+<div class="top"><div class="in"><a class="hback" id="hback" href="#inicio" hidden aria-label="Voltar">←</a><a class="logo" href="#"><i>?</i><span>Cadê Meu <b>Político</b></span></a><a class="hbtn push" href="#busca" aria-label="Buscar político, assunto ou projeto" title="Buscar"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg></a><a class="hbtn" href="#dic" aria-label="Dicionário da política" title="Dicionário"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h10a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4Z"/><path d="M5 17a3 3 0 0 1 3-3h10"/></svg></a><a class="hbtn" href="#sugestao" aria-label="Dar uma sugestão" title="Sugestão"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4V5Z"/></svg></a><a class="ufpill" id="ufpill" href="#inicio" aria-label="Trocar estado" hidden></a></div></div>
 <div class="wrap">
   <main id="app"><p class="pt" style="padding-top:20px">Carregando…</p></main>
   <footer>Dados oficiais da Câmara dos Deputados, do Senado Federal e do TSE, atualizados todo dia. Um projeto de Bruno Braz. <span id="upd"></span><a href="#sugestao" class="chip" style="display:inline-flex;margin-top:14px;text-decoration:none">💬 Dar uma sugestão pro app</a></footer>
 </div>
 <nav class="bnav" id="bnav" hidden></nav>
-<script src="app.js?v=26"></script>
+<script src="app.js?v=27"></script>
 </body>
 </html>
