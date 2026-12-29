@@ -55,17 +55,45 @@ function placarUF(v, deps) {
   return {s, n, tot: deps.length};
 }
 
-const TITULOS = {noticias:"Notícias", votacoes:"Votações", politicos:"Seus políticos", gastos:"Gastos", eleicoes:"Eleições"};
+const TITULOS = {noticias:"Início", votacoes:"Votações", politicos:"Seus políticos", gastos:"Gastos", eleicoes:"Eleições"};
 function topo(uf, aba) {
   return `<h1>${TITULOS[aba] || ""}</h1>`;
 }
 const ICONES = {
-  noticias: '<path d="M4 5h13v14H6a2 2 0 0 1-2-2V5Z"/><path d="M17 9h3v8a2 2 0 0 1-2 2"/><path d="M8 9h5M8 13h5"/>',
+  noticias: '<path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/>',
   votacoes: '<path d="m9 12 2 2 4-4"/><rect x="3" y="4" width="18" height="16" rx="3"/>',
   politicos: '<circle cx="9" cy="8" r="3.2"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0"/><circle cx="17" cy="9" r="2.4"/><path d="M15.5 14.2A4.5 4.5 0 0 1 21 19"/>',
   gastos: '<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M7 15h3"/>',
   eleicoes: '<path d="M5 11h14l-1 9H6l-1-9Z"/><path d="M9 11V5h6v6"/><path d="M10 8h4"/>'
 };
+const IC = {
+  estrela: '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9L12 3Z"/>',
+  lista: '<path d="M8 6h12M8 12h12M8 18h12"/><path d="M4 6h.01M4 12h.01M4 18h.01"/>',
+  relogio: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+  urna: '<path d="M5 11h14l-1 9H6l-1-9Z"/><path d="M9 11V5h6v6"/><path d="M10 8h4"/>',
+  cidade: '<path d="M4 20V9l5-3v14M9 20V4l6 3v13M15 20v-9l5 2v7"/><path d="M3 20h18"/>',
+  pessoa: '<circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/>',
+  grupo: '<circle cx="9" cy="8" r="3.2"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0"/><circle cx="17" cy="9" r="2.4"/><path d="M15.5 14.2A4.5 4.5 0 0 1 21 19"/>',
+  predio: '<path d="M4 20h16M6 20V9h12v11M9 13h.01M12 13h.01M15 13h.01M9 16h.01M12 16h.01M15 16h.01"/><path d="M12 3 4 8h16l-8-5Z"/>',
+  balanca: '<path d="M12 4v16M7 20h10M5 8h14"/><path d="m5 8-3 6a3 3 0 0 0 6 0L5 8ZM19 8l-3 6a3 3 0 0 0 6 0l-3-6Z"/>',
+  doc: '<path d="M7 3h7l5 5v13H7V3Z"/><path d="M14 3v5h5M10 13h6M10 17h6"/>',
+  bandeira: '<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>'
+};
+const svg = (k, w = 26) => `<svg viewBox="0 0 24 24" width="${w}" height="${w}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k] || ICONES[k] || ""}</svg>`;
+const EMO = {"🔥": "estrela", "📚": "lista", "⏳": "relogio", "🗳️": "urna", "🏙️": "cidade", "🏛️": "predio", "👥": "grupo", "🇧🇷": "bandeira", "🏢": "predio", "⚖️": "balanca", "📋": "doc"};
+// ---------- acompanhar e salvar (fica só no aparelho) ----------
+const lerJ = k => { try { return JSON.parse(localStorage.getItem(k) || "{}"); } catch (e) { return {}; } };
+const gravarJ = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+const seguidos = () => lerJ("seguindo"), salvos = () => lerJ("salvos");
+function avisar(t) { let a = $("aviso"); if (!a) { a = document.createElement("div"); a.id = "aviso"; a.setAttribute("role", "status"); document.body.appendChild(a); } a.textContent = t; a.classList.add("on"); clearTimeout(avisar.t); avisar.t = setTimeout(() => a.classList.remove("on"), 2600); }
+const botaoSeguir = (chave, uf, nome) => { const on = !!seguidos()[chave]; return `<button class="btn2${on ? " on" : ""}" data-seguir="${esc(chave)}|${uf}|${esc(nome)}" aria-pressed="${on}">${on ? "Acompanhando" : "Acompanhar"}</button>`; };
+const botaoSalvar = (nome, uf) => { const on = !!salvos()[nome]; return `<button class="btn2${on ? " on" : ""}" data-salvar="${esc(nome)}|${uf}" aria-pressed="${on}">${on ? "Projeto salvo" : "Salvar projeto"}</button>`; };
+const botaoLink = (titulo) => `<button class="btn2" data-link="${esc(titulo)}">Compartilhar link</button>`;
+async function compartilharLink(titulo) {
+  const url = location.href;
+  try { if (navigator.share) { await navigator.share({title: titulo, url}); return; } } catch (e) { if (e.name === "AbortError") return; }
+  try { await navigator.clipboard.writeText(url); avisar("Link copiado. É só colar onde quiser."); } catch (e) { prompt("Copie o link:", url); }
+}
 // seta de voltar fixa na faixa de cima (o "← voltar" da página some quando rola)
 new MutationObserver(() => { const b = document.querySelector("#app .back"), h = $("hback"); if (!h) return; if (b) { h.href = b.getAttribute("href"); h.hidden = false; b.hidden = true; } else h.hidden = true; document.querySelector(".top")?.classList.toggle("sub", !!b); }).observe($("app"), {childList: true});
 function menu(uf, aba) {
@@ -74,6 +102,7 @@ function menu(uf, aba) {
   pill.hidden = false; pill.textContent = `${NOMES[uf]} ▾`;
   n.hidden = false;
   n.innerHTML = `<div class="in">${Object.keys(TITULOS).map(k => `<a href="#${uf}/${k}" class="${k === aba ? "on" : ""}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONES[k]}</svg>${k === "politicos" ? "Políticos" : TITULOS[k]}</a>`).join("")}</div>`;
+  n.querySelectorAll("a").forEach(a => { if (a.classList.contains("on")) a.setAttribute("aria-current", "page"); });
 }
 
 const semAcento = t => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
@@ -83,7 +112,7 @@ function home() {
   const nota = (u, k) => !k ? 0 : semAcento(u) === k ? 1 : semAcento(NOMES[u]).startsWith(k) ? 2 : semAcento(NOMES[u]).split(" ").some(w => w.startsWith(k)) ? 3 : semAcento(u + " " + NOMES[u]).includes(k) ? 4 : 9;
   const botoes = k => Object.keys(NOMES).filter(u => nota(u, k) < 9).sort((x, y) => nota(x, k) - nota(y, k)).map(u => `<a class="uf${u === salvo ? " on" : ""}" href="#${u}/noticias" data-escolhe="${u}"><b>${u}</b><span>${NOMES[u]}</span></a>`).join("");
   $("app").innerHTML = `<div class="intro"><div class="ilogo">?</div><h1>Cadê Meu Político?</h1>
-  <p class="lead" style="font-size:18px">Veja como seu representante votou e o que estava em jogo, explicado na língua do povo.</p>
+  <p class="lead" style="font-size:18px">Entenda o que muda na sua vida e acompanhe quem representa você. Veja como seu representante votou e o que estava em jogo.</p>
   <label class="lbl" for="quf">Escolha o seu estado</label>
   <input type="search" id="quf" placeholder="Nome ou sigla do estado" autocomplete="off" enterkeyhint="go">
   <div class="ufs" id="ufs">${botoes("")}</div>
@@ -103,20 +132,55 @@ function noticiasDe(uf, qual) {
 const origemDe = (uf, n) => n.origem === "uf" ? NOMES[uf] : "Brasil";
 function cartaoNoticia(uf, n, qual) {
   const link = `#${uf}/n/${nid(n)}/${qual}`;
-  return `<article class="news"><div class="kick">${esc(origemDe(uf, n))} · ${dataBR(n.data)}</div>
+  return `<article class="news"><div class="kick">${n.tema ? esc(n.tema) + " · " : ""}${esc(origemDe(uf, n))} · ${dataBR(n.data)}</div>
   <h3><a href="${link}">${esc(n.titulo)}</a></h3>
   ${n.impacto ? `<p class="imp">${esc(n.impacto)}</p>` : ""}
+  ${n.situacao ? `<p class="situ"><b>Situação:</b> ${esc(n.situacao)}</p>` : ""}
   <a class="lermais" href="${link}">Ler a matéria →</a></article>`;
 }
-function paginaNoticias(uf, qual) {
+function itensInicio(uf, qual) {
+  const nts = noticiasDe(uf, qual).map(n => ({tipo: "n", data: n.data, n}));
+  const prs = qual === "uf" ? [] : projetos().filter(p => p.info?.muda).map(p => ({tipo: "p", data: p.principal.data, p}));
+  return [...nts, ...prs].sort((a, b) => String(b.data).localeCompare(String(a.data)));
+}
+const cartaoItem = (uf, it, qual) => it.tipo === "n" ? cartaoNoticia(uf, it.n, qual) : cartaoProjInicio(uf, it.p);
+function cartaoProjInicio(uf, p) {
+  const I = p.info || {};
+  return `<article class="news"><div class="kick">${I.area ? esc(I.area) + " · " : ""}Brasil · Votação</div>
+  <h3><a href="#${uf}/p/${slug(p.nome)}">${esc(I.apelido || p.nome)}</a></h3>
+  <p class="imp">${esc(I.muda)}</p>
+  <p class="situ"><b>Situação:</b> ${esc(situacaoProj(p))}</p>
+  <a class="lermais" href="#${uf}/p/${slug(p.nome)}">Entender e ver os votos →</a></article>`;
+}
+function blocoAcompanhando(uf, D) {
+  const sg = Object.entries(seguidos()), sv = Object.entries(salvos());
+  if (!sg.length && !sv.length) return "";
+  const ps = projetos();
+  const linP = ([k, o]) => { const id = k.slice(1), deps = o.uf === uf ? D.deputados : null; const d = deps && k[0] === "d" ? deps.find(x => String(x.id) === id) : null;
+    const ult = d ? ps.filter(p => ["Sim", "Não"].includes(d.votos[p.principal.id])).sort((a, b) => String(b.principal.data).localeCompare(String(a.principal.data)))[0] : null;
+    return `<a class="row" href="#${o.uf}/${k[0]}/${id}" style="text-decoration:none"><span><b style="white-space:normal">${esc(o.nome)}</b><br><span class="pt">${ult ? `Último voto: ${esc(d.votos[ult.principal.id])} em “${esc(ult.info?.apelido || ult.nome)}” (${dataBR(ult.principal.data)})` : `${k[0] === "s" ? "Senador(a)" : "Deputado(a) federal"} · ${o.uf}`}</span></span><span class="v tag">Ver</span></a>`; };
+  const linS = ([nome, o]) => { const p = ps.find(x => x.nome === nome); return `<a class="row" href="#${o.uf || uf}/p/${slug(nome)}" style="text-decoration:none"><span><b style="white-space:normal">${esc(p?.info?.apelido || nome)}</b><br><span class="pt">${p ? esc(situacaoProj(p)) : "Sem votação registrada neste ano"}</span></span><span class="v tag">Ver</span></a>`; };
+  return `<section class="bloco"><h2>Você acompanha</h2><div class="card">${sg.map(linP).join("")}${sv.map(linS).join("")}</div>
+  <p class="pt" style="margin:6px 2px 0">Fica guardado só neste celular. Se limpar os dados do navegador, a lista some.</p></section>`;
+}
+async function paginaNoticias(uf, qual) {
   qual = ["uf", "br"].includes(qual) ? qual : "todas";
   menu(uf, "noticias");
-  const l = noticiasDe(uf, qual);
+  const D = await json(`dados/uf/${uf}.json`);
+  const todos = itensInicio(uf, qual);
+  const semana = Date.now() - 7 * 864e5;
+  const marcado = noticiasDe(uf, qual).find(n => n.destaque);
+  const destaque = marcado ? todos.find(it => it.tipo === "n" && it.n.titulo === marcado.titulo) : todos.find(it => it.tipo === "n" || it.p.info?.veredito) || todos[0];
+  const resto = todos.filter(it => it !== destaque);
+  const novos = resto.filter(it => new Date(it.data).getTime() >= semana), antigos = resto.filter(it => new Date(it.data).getTime() < semana);
   const chip = (k, t) => `<a class="chip" aria-selected="${qual === k}" href="#${uf}/${k === "todas" ? "noticias" : "nt/" + k}">${t}</a>`;
-  $("app").innerHTML = `<h1>Notícias</h1>
-  <div class="chips">${chip("todas", "Todas")}${chip("uf", esc(NOMES[uf]))}${chip("br", "Brasil")}</div>
-  ${l.length ? l.map(n => cartaoNoticia(uf, n, qual)).join("") : `<div class="vazio"><p style="margin:0 0 14px">Ainda não há notícias publicadas nesta seção.</p>${qual !== "br" ? `<a class="cta" href="#${uf}/nt/br">Ver notícias do Brasil</a>` : ""}</div>`}
-  <p class="note">Os resumos são do Cadê Meu Político. A matéria completa está nas fontes indicadas em cada notícia.</p>`;
+  $("app").innerHTML = `<h1>Início</h1>
+  <div class="chips" aria-label="Filtrar">${chip("todas", "Todos")}${chip("uf", esc(NOMES[uf]))}${chip("br", "Brasil")}</div>
+  ${destaque ? `<div class="sec" style="margin-top:6px">Em destaque</div><div class="destaque">${cartaoItem(uf, destaque, qual)}</div>` : `<div class="vazio"><p style="margin:0 0 14px">Ainda não há notícias publicadas nesta seção.</p>${qual !== "br" ? `<a class="cta" href="#${uf}/nt/br">Ver notícias do Brasil</a>` : ""}</div>`}
+  ${qual === "todas" ? blocoAcompanhando(uf, D) : ""}
+  ${destaque ? `<div class="sec">O que mudou nesta semana</div>${novos.length ? novos.map(it => cartaoItem(uf, it, qual)).join("") : `<div class="vazio">Nada novo publicado nos últimos 7 dias. Veja abaixo as mudanças anteriores.</div>`}
+  ${antigos.length ? `<div class="sec">Antes disso</div>${antigos.slice(0, 6).map(it => cartaoItem(uf, it, qual)).join("")}${antigos.length > 6 ? `<details><summary>Ver mais ${antigos.length - 6} mais antigos</summary>${antigos.slice(6).map(it => cartaoItem(uf, it, qual)).join("")}</details>` : ""}` : ""}` : ""}
+  <p class="note">Notícias: resumos do Cadê Meu Político, com as fontes em cada matéria. Votações: registros oficiais da Câmara. A data de cada cartão é a do acontecimento (notícia ou votação), não a da atualização do app.</p>`;
   scrollTo(0, 0);
 }
 const ehOficial = u => /\.(gov|leg|jus|mp)\.br|dadosabertos/i.test(u || "");
@@ -125,18 +189,20 @@ function paginaNoticia(uf, id, qual) {
   qual = ["uf", "br"].includes(qual) ? qual : "todas";
   const volta = qual === "todas" ? `#${uf}/noticias` : `#${uf}/nt/${qual}`;
   const n = noticiasDe(uf, "todas").find(x => nid(x) === id);
-  if (!n) { $("app").innerHTML = `<a class="back" href="${volta}">← Notícias</a><h1>Matéria não encontrada</h1><div class="vazio"><p style="margin:0 0 14px">Essa matéria não está publicada na edição de ${esc(NOMES[uf])}. Ela pode ser de outro estado ou ter sido retirada.</p><a class="cta" href="#${uf}/noticias">Ver as notícias de ${esc(NOMES[uf])} e do Brasil</a></div>`; scrollTo(0, 0); return; }
+  if (!n) { $("app").innerHTML = `<a class="back" href="${volta}">← Início</a><h1>Matéria não encontrada</h1><div class="vazio"><p style="margin:0 0 14px">Essa matéria não está publicada na edição de ${esc(NOMES[uf])}. Ela pode ser de outro estado ou ter sido retirada.</p><a class="cta" href="#${uf}/noticias">Ir para o Início</a></div>`; scrollTo(0, 0); return; }
   const p = n.votacao && projetos().find(x => x.nome === n.votacao);
   const tv = p && tipoVot(p.principal);
   const botao = p ? `<a class="cta" href="#${uf}/p/${slug(p.nome)}" style="margin-top:16px">Ver como votaram os deputados federais de ${esc(NOMES[uf])}${p.ok ? "" : tv ? ` (${esc(tv.curto)})` : ""} →</a>
     <p class="pt" style="margin:8px 0 0">Votação na Câmara dos Deputados em ${dataBR(p.principal.data)}.</p>` : "";
   const fj = (n.fontes || []).filter(f => !ehOficial(f.url)), fo = (n.fontes || []).filter(f => ehOficial(f.url));
   const lk = fs => fs.map(f => `<a href="${esc(f.url)}" target="_blank" rel="noopener">${esc(f.nome)}</a>`).join(", ");
-  $("app").innerHTML = `<a class="back" href="${volta}">← Notícias</a>
-  <div class="kick" style="margin-top:10px">${esc(origemDe(uf, n))} · Publicada em ${dataBR(n.data)}</div>
+  $("app").innerHTML = `<a class="back" href="${volta}">← Início</a>
+  <div class="kick" style="margin-top:10px">${n.tema ? esc(n.tema) + " · " : ""}${esc(origemDe(uf, n))} · Publicada em ${dataBR(n.data)}</div>
   <h1 style="font-size:clamp(26px,6vw,36px)">${esc(n.titulo)}</h1>
-  ${n.impacto ? `<div class="impacto t-Trabalho"><span class="ic">!</span><div><span class="lbl">O que muda pra você</span><b>${esc(n.impacto)}</b></div></div>` : ""}
-  <h2>O que aconteceu</h2><p class="texto">${esc(n.aconteceu)}</p>
+  ${n.situacao ? `<p class="situ"><b>Situação:</b> ${esc(n.situacao)}</p>` : ""}
+  <div class="acoes">${botaoLink(n.titulo)}</div>
+  ${n.impacto ? `<div class="impacto"><div><span class="lbl">O que muda pra você</span><p>${esc(n.impacto)}</p></div></div>` : ""}
+  <h2>O que está acontecendo</h2><p class="texto">${esc(n.aconteceu)}</p>
   ${n.porque ? `<h2>Por que isso chega em você</h2><p class="texto">${esc(n.porque)}</p>` : ""}
   ${botao}
   ${fj.length || fo.length ? `<div class="fontes">${fj.length ? `<p class="fonte"><b>Fontes jornalísticas:</b> ${lk(fj)}</p>` : ""}${fo.length ? `<p class="fonte"><b>Fontes oficiais:</b> ${lk(fo)}</p>` : ""}</div>` : ""}
@@ -144,10 +210,7 @@ function paginaNoticia(uf, id, qual) {
   scrollTo(0, 0);
 }
 
-const VEREDITO = {bom: ["👍", "Bom pro povo", "t-Saude"], ruim: ["👎", "Ruim pro povo", "t-Impostos"], misto: ["⚖️", "Tem lado bom e lado ruim", "t-Bolso"]};
-const caixaMuda = (info, oficial, completo) => { const vv = VEREDITO[info?.veredito];
-  return `<div class="impacto ${vv ? vv[2] : "t-Trabalho"}"><span class="ic">${vv ? vv[0] : "💡"}</span><div><span class="lbl">${vv ? vv[1] : "O que muda na sua vida"}</span><b>${info?.muda ? esc(info.muda) : `<span style="font-weight:500">Explicação simples chegando. Texto oficial: ${esc(limpa(oficial).slice(0, 140))}…</span>`}</b></div></div>` +
-  (completo && (info?.melhora?.length || info?.piora?.length) ? `<div class="card" style="margin-top:10px">${(info.melhora || []).map(t => `<div class="row" style="grid-template-columns:26px minmax(0,1fr)"><span>✅</span><span>${esc(t)}</span></div>`).join("")}${(info.piora || []).map(t => `<div class="row" style="grid-template-columns:26px minmax(0,1fr)"><span>❌</span><span>${esc(t)}</span></div>`).join("")}</div>` : ""); };
+const caixaMuda = (info, oficial) => `<div class="impacto"><div><span class="lbl">O que muda na sua vida</span><p>${info?.muda ? esc(info.muda) : `Ainda não temos a explicação simples deste projeto. Texto oficial: ${esc(limpa(oficial).slice(0, 160))}…`}</p></div></div>`;
 function tipoVot(v) {
   const d = v?.descricao || "", turno = /primeiro turno/i.test(d) ? " (1º turno)" : /segundo turno/i.test(d) ? " (2º turno)" : "";
   if (/Requerimento de Urg/i.test(d)) return {nome: "Pedido de urgência", curto: "na votação da urgência", sim: "acelerar o projeto, que pula etapas nas comissões e vai direto ao plenário", nao: "deixar o projeto seguir o caminho normal", nota: "Essa votação não aprova nem rejeita o projeto. Decide só se ele anda mais rápido."};
@@ -159,13 +222,20 @@ function tipoVot(v) {
   if (/^(Aprovad|Rejeitad)/i.test(d)) return {nome: "Votação do projeto" + (/ressalvad/i.test(d) ? " (texto principal)" : "") + turno, curto: "na votação do projeto", sim: "aprovar o texto", nao: "rejeitar o texto"};
   return null;
 }
+function situacaoProj(p) {
+  const v = p.principal, tv = tipoVot(v), rs = resultadoVot(v), d = dataBR(v.data);
+  if (p.ok && rs === "Aprovado") return `A Câmara aprovou em ${d}`;
+  if (p.ok && rs === "Rejeitado") return `A Câmara rejeitou em ${d}`;
+  if (tv && /urg/i.test(tv.nome)) return `A Câmara ${rs === "Rejeitado" ? "recusou" : "aprovou"} a urgência em ${d}`;
+  return `Votado na Câmara em ${d}`;
+}
 const resultadoVot = v => { const d = v?.descricao || ""; return /^Aprovad/i.test(d) ? "Aprovado" : /^Rejeitad/i.test(d) ? "Rejeitado" : /^Mantido/i.test(d) ? "Trecho mantido" : /^Suprimido/i.test(d) ? "Trecho retirado" : ""; };
 const idProposicao = p => { const c = {}; for (const x of p.vs) { const k = String(x.id).split("-")[0]; c[k] = (c[k] || 0) + 1; } const fix = String(p.principal.id).split("-")[0]; return p.ok ? fix : Object.entries(c).sort((a, b) => b[1] - a[1])[0]?.[0] || fix; };
 async function blocoPauta(cheio) {
   const P = await json("dados/pauta.json", true);
   const it = (P?.itens || []).filter(x => /^(PL|PLP|PEC|PDL|MPV) /.test(x.projeto));
   if (!it.length) return "";
-  const cartao = x => `<div class="proj"><span class="v tag" style="display:inline-block;margin-bottom:10px;max-width:none">⏳ Ainda vai ser votado · ${dataBR(x.data)}</span>${caixaMuda(PROJ[x.projeto], x.ementa, true)}
+  const cartao = x => `<div class="proj"><span class="v tag" style="display:inline-block;margin-bottom:10px;max-width:none">Ainda vai ser votado · na pauta de ${dataBR(x.data)}</span>${caixaMuda(PROJ[x.projeto], x.ementa)}
     <h3 style="margin-top:12px">${esc(PROJ[x.projeto]?.apelido || x.projeto)}</h3><div class="kick">${esc(x.projeto)}</div>${PROJ[x.projeto]?.oque ? `<p class="pt" style="margin:8px 0 0">${esc(PROJ[x.projeto].oque)}</p>` : ""}${PROJ[x.projeto]?.detalhe ? `<p class="pt" style="margin:6px 0 0">${esc(PROJ[x.projeto].detalhe)}</p>` : ""}
     ${PROJ[x.projeto] ? `<details class="mais"><summary>Texto oficial</summary><p class="pt">${esc(limpa(x.ementa))}</p></details>` : ""}</div>`;
   if (cheio) return `<p class="lead">Estão na pauta da Câmara. Estar na pauta não garante que vai ser votado. Quando forem votados, aparece quem votou a favor e contra.</p>${it.map(cartao).join("")}`;
@@ -182,7 +252,7 @@ async function abaVotacoes(uf, D) {
   const P = await json("dados/pauta.json", true);
   const pauta = (P?.itens || []).filter(x => /^(PL|PLP|PEC|PDL|MPV) /.test(x.projeto));
   return `<p class="lead">O que você quer ver?</p><div class="opc">
-  ${opcao(`#${uf}/vt/vida`, "🔥", "Mexem com a sua vida", `${vida.length} projeto${vida.length === 1 ? "" : "s"} que mudam seu bolso, trabalho, saúde, escola ou trânsito`)}
+  ${opcao(`#${uf}/vt/vida`, "🔥", "Mexem com a sua vida", `${vida.length} projeto${vida.length === 1 ? "" : "s"} com explicação do que muda no bolso, trabalho, saúde, escola ou trânsito`)}
   ${opcao(`#${uf}/vt/todos`, "📚", "Todos os projetos votados", `${ps.length} votações em ${new Date().getFullYear()}`)}
   ${pauta.length ? opcao(`#${uf}/vt/pauta`, "⏳", "Vai ser votado esta semana", `${pauta.length} projetos na pauta da Câmara`) : ""}</div>`;
 }
@@ -192,12 +262,13 @@ async function listaVotacoes(uf, qual) {
   const ps = projetos();
   const cartaoV = p => {
     const v = p.principal, {s, n} = placarUF(v, D.deputados), S = v.placar.Sim ?? 0, N = v.placar["Não"] ?? 0;
-    return `<a class="proj" href="#${uf}/p/${slug(p.nome)}"><div class="kick" style="margin-bottom:10px">Câmara · ${p.ok ? (p.info?.resultado === "aprovado" ? "Aprovado" : p.info?.resultado === "rejeitado" ? "Rejeitado" : esc(resultadoVot(v) || "Votado")) : esc(tipoVot(v)?.nome || "Votação")} · ${dataBR(v.data)}${p.info?.area ? ` · ${esc(p.info.area)}` : ""}</div>
-    ${caixaMuda(p.info, v.ementa || v.descricao)}
-    <h3 style="margin-top:12px">${esc(p.info?.apelido || p.nome)}</h3><div class="kick">${esc(p.nome)}</div>
+    return `<a class="proj" href="#${uf}/p/${slug(p.nome)}"><div class="kick" style="margin-bottom:6px">${p.info?.area ? esc(p.info.area) + " · " : ""}Brasil · Câmara</div>
+    <h3>${esc(p.info?.apelido || p.nome)}</h3>
+    ${p.info?.muda ? `<p class="imp">${esc(p.info.muda)}</p>` : `<p class="imp">${esc(limpa(v.ementa || v.descricao).slice(0, 150))}…</p>`}
+    <p class="situ"><b>Situação:</b> ${esc(situacaoProj(p))}</p>
     <div class="mini"><i style="width:${S / (S + N || 1) * 100}%;background:var(--ok)"></i><i style="width:${N / (S + N || 1) * 100}%;background:var(--nao)"></i></div>
-    <div class="pt">${NOMES[uf]}: <b style="color:var(--ok)">${s} a favor</b> · <b style="color:var(--nao)">${n} contra</b> · Câmara toda: ${S} a ${N}</div>
-    <div style="margin-top:10px;font-weight:700;color:var(--sim)">Ver quem votou a favor e contra →</div></a>`;
+    <div class="pt">Deputados de ${NOMES[uf]}: ${s} sim, ${n} não · Câmara inteira: ${S} sim, ${N} não</div>
+    <span class="lermais">Entender e ver os votos →</span></a>`;
   };
   let tit = "", corpo = "";
   if (qual === "vida") {
@@ -205,8 +276,8 @@ async function listaVotacoes(uf, qual) {
     const areas = [...new Set(vida.map(p => p.info.area).filter(Boolean))];
     const lista = vida.filter(p => !areaSel || p.info.area === areaSel);
     tit = "Mexem com a sua vida";
-    corpo = `<p class="lead">Só os projetos que mudam alguma coisa no seu bolso ou no seu dia a dia, explicados sem enrolação.</p>
-    ${areas.length > 1 ? `<div class="chips"><button class="chip" aria-selected="${!areaSel}" data-area="">Todos</button>${areas.map(a => `<button class="chip" aria-selected="${areaSel === a}" data-area="${esc(a)}">${AREAS[a] || ""} ${esc(a)}</button>`).join("")}</div>` : ""}
+    corpo = `<p class="lead">Projetos já votados que mexem com o bolso ou o dia a dia, com a explicação do que muda e de quem é afetado.</p>
+    ${areas.length > 1 ? `<div class="chips"><button class="chip" aria-selected="${!areaSel}" data-area="">Todos</button>${areas.map(a => `<button class="chip" aria-selected="${areaSel === a}" data-area="${esc(a)}">${esc(a)}</button>`).join("")}</div>` : ""}
     ${lista.map(cartaoV).join("") || '<div class="vazio">Nenhum projeto aqui ainda.</div>'}`;
   } else if (qual === "pauta") {
     tit = "Vai ser votado esta semana";
@@ -222,37 +293,54 @@ async function listaVotacoes(uf, qual) {
 async function paginaProjeto(uf, nome, depId) {
   const D = await json(`dados/uf/${uf}.json`);
   const p = projetos().find(x => x.nome === nome);
-  if (!p) return render(uf, "votacoes");
+  if (!p) { menu(uf, "votacoes"); $("app").innerHTML = `<a class="back" href="#${uf}/votacoes">← Votações</a><h1>Projeto não encontrado</h1><div class="vazio"><p style="margin:0 0 14px">Não achamos votação registrada para ${esc(nome)} neste ano.</p><a class="cta" href="#${uf}/votacoes">Ver as votações</a></div>`; return; }
   const dep = depId && D.deputados.find(x => String(x.id) === depId);
   const v = p.principal, {s, n, tot} = placarUF(v, D.deputados), S = v.placar.Sim ?? 0, N = v.placar["Não"] ?? 0;
   const grupo = t => D.deputados.filter(d => t === "outro" ? !["Sim", "Não"].includes(d.votos[v.id]) : d.votos[v.id] === t);
   const lista = (ds, tag) => `<div class="list">${ds.map(d => `<a class="dep" href="#${uf}/d/${d.id}">${foto(d)}<span><span class="nm">${esc(d.nome)}</span><br><span class="pt">${esc(d.partido)}</span></span>${tag(d)}</a>`).join("") || '<div class="pt" style="padding:14px 16px">Ninguém.</div>'}</div>`;
   const outros = grupo("outro");
-  const vd = dep && dep.votos[p.principal.id], gv = p.principal.governo;
+  const vd = dep && dep.votos[v.id], gv = v.governo;
   const caixaDep = dep ? `<div class="hero" style="margin:12px 0 0"><div class="ph" style="margin:0">${foto(dep)}<div><div class="kick">Como ${esc(dep.nome.split(" ")[0])} votou</div><div style="margin-top:4px">${votoTag(vd)}${["Sim", "Não"].includes(gv) && ["Sim", "Não"].includes(vd) ? ` <span class="pt">· ${gv === vd ? "votou com o governo" : "votou contra o governo"} (o governo orientou ${esc(gv)})</span>` : ""}</div></div></div></div>` : "";
+  const I = p.info || {}, tv = tipoVot(v), rs = resultadoVot(v);
+  const bloco = (t, corpo) => corpo ? `<section class="bloco"><h2>${t}</h2>${corpo}</section>` : "";
+  const itens = l => l?.length ? `<ul class="itens">${l.map(t => `<li>${esc(t)}</li>`).join("")}</ul>` : "";
+  const valendo = I.valendo ? esc(I.valendo)
+    : p.ok && rs === "Rejeitado" ? `Não. A Câmara rejeitou o texto em ${dataBR(v.data)}.`
+    : p.ok && rs === "Aprovado" ? `A Câmara aprovou em ${dataBR(v.data)}. Depois da Câmara, um projeto pode ainda precisar passar pelo Senado e pela sanção do presidente para valer. O app ainda não acompanha essas etapas: confira a situação atual na página oficial, no fim desta tela.`
+    : `Não dá para saber por aqui. A votação com registro foi ${esc((tv?.nome || "uma votação").toLowerCase())}, em ${dataBR(v.data)}. Confira a situação atual na página oficial, no fim desta tela.`;
+  const linkOficial = `https://www.camara.leg.br/proposicoesWeb/fichadetramitacao?idProposicao=${esc(idProposicao(p))}`;
+  const lin = (a, b) => `<div class="row" style="grid-template-columns:minmax(0,40%) minmax(0,1fr)"><span class="pt">${a}</span><span>${b}</span></div>`;
   $("app").innerHTML = `<a class="back" href="${dep ? `#${uf}/d/${dep.id}` : `#${uf}/votacoes`}">${dep ? "← " + esc(dep.nome.split(" ")[0]) : "← Votações"}</a>
-  <div class="kick" style="margin-top:10px">Câmara dos Deputados · ${esc(p.nome)}</div>
-  <h1 style="font-size:clamp(26px,6vw,36px)">${esc(p.info?.apelido || p.nome)}</h1>
-  ${caixaMuda(p.info, v.ementa || v.descricao, true)}
+  <div class="kick" style="margin-top:10px">${I.area ? esc(I.area) + " · " : ""}Câmara dos Deputados · ${esc(p.nome)}</div>
+  <h1 style="font-size:clamp(26px,6vw,36px)">${esc(I.apelido || p.nome)}</h1>
+  <p class="situ"><b>Situação:</b> ${esc(situacaoProj(p))}</p>
+  <div class="acoes">${botaoSalvar(p.nome, uf)}${botaoLink(I.apelido || p.nome)}</div>
   ${caixaDep}
-  ${p.info?.oque || p.info?.detalhe ? `<details open style="margin-top:12px"><summary>O que é esse projeto</summary>${p.info.oque ? `<p style="margin:0 0 10px">${esc(p.info.oque)}</p>` : ""}${p.info.detalhe ? `<p class="pt" style="margin:0 0 10px">${esc(p.info.detalhe)}</p>` : ""}</details>` : ""}
-  <h2>Como votaram os deputados de ${NOMES[uf]}</h2>
-  ${(() => { const tv = tipoVot(v), rs = resultadoVot(v), lin = (a, b) => `<div class="row" style="grid-template-columns:minmax(0,40%) minmax(0,1fr)"><span class="pt">${a}</span><span>${b}</span></div>`;
-    return `<div class="card votinfo">${lin("Casa", "Câmara dos Deputados")}${lin("Data da votação", dataBR(v.data))}${lin("O que estava sendo decidido", esc(tv?.nome || (v.descricao || "").split(".")[0]))}${rs ? lin("Resultado", `<b>${esc(rs)}</b> · ${S} sim, ${N} não`) : lin("Placar", `${S} sim, ${N} não`)}${tv ? lin("Votar Sim era", esc(tv.sim)) + lin("Votar Não era", esc(tv.nao)) : ""}</div>
-    ${tv?.nota ? `<p class="pt" style="margin:8px 2px 0">${esc(tv.nota)}</p>` : ""}
-    ${p.ok ? "" : `<p class="pt" style="margin:8px 2px 0">A votação final deste projeto não teve o voto de cada deputado registrado (foi simbólica) ou ainda não aconteceu. Por isso, aqui aparece a votação com registro mais importante.</p>`}`; })()}
-  <div class="kpis" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div class="kpi"><b style="color:var(--ok)">${s}</b><span>a favor</span></div><div class="kpi"><b style="color:var(--nao)">${n}</b><span>contra</span></div><div class="kpi"><b>${tot - s - n}</b><span>não votaram</span></div></div>
-  <div class="sec" style="color:var(--ok)">✅ Votaram a favor <span>${s}</span></div>${lista(grupo("Sim"), () => '<span class="v Sim" style="background:var(--ok)">A favor</span>')}
-  <div class="sec" style="color:var(--nao)">❌ Votaram contra <span>${n}</span></div>${lista(grupo("Não"), () => '<span class="v Não">Contra</span>')}
+  ${bloco("O que está acontecendo", `<p class="texto">${esc(I.oque || limpa(v.ementa || v.descricao))}</p>${I.detalhe ? `<p class="pt">${esc(I.detalhe)}</p>` : ""}`)}
+  ${bloco("Quem é afetado", I.afetados ? (Array.isArray(I.afetados) ? itens(I.afetados) : `<p class="texto">${esc(I.afetados)}</p>`) : "")}
+  ${bloco("O que muda na prática", `<p class="texto">${I.muda ? esc(I.muda) : "Ainda não temos a explicação simples deste projeto. Veja o texto oficial em Fontes."}</p>`)}
+  ${bloco("O que pode melhorar", itens(I.melhora))}
+  ${bloco("O que pode piorar", itens(I.piora))}
+  ${bloco("Já está valendo?", `<p class="texto">${valendo}</p>`)}
+  <section class="bloco"><h2>Como votaram</h2>
+  <div class="card votinfo">${lin("O que foi votado", esc(tv?.nome || (v.descricao || "").split(".")[0]))}${lin("Casa", "Câmara dos Deputados")}${lin("Data", dataBR(v.data))}${rs ? lin("Resultado na Câmara inteira", `${esc(rs)} · ${S} sim, ${N} não`) : lin("Placar na Câmara inteira", `${S} sim, ${N} não`)}${tv ? lin("Votar Sim era", esc(tv.sim)) + lin("Votar Não era", esc(tv.nao)) : ""}</div>
+  ${tv?.nota ? `<p class="pt" style="margin:8px 2px 0">${esc(tv.nota)}</p>` : ""}
+  ${p.ok ? "" : `<p class="pt" style="margin:8px 2px 0">A votação final deste projeto não teve o voto de cada deputado registrado (foi simbólica) ou ainda não aconteceu. Por isso, aqui aparece a votação com registro mais importante.</p>`}
+  <h3 style="margin:18px 0 8px">Deputados federais de ${NOMES[uf]}</h3>
+  <div class="kpis" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div class="kpi"><b>${s}</b><span>votaram Sim</span></div><div class="kpi"><b>${n}</b><span>votaram Não</span></div><div class="kpi"><b>${tot - s - n}</b><span>ausentes ou outro registro</span></div></div>
+  <div class="sec">Votaram Sim <span>${s}</span></div>${lista(grupo("Sim"), () => '<span class="v Sim">Sim</span>')}
+  <div class="sec">Votaram Não <span>${n}</span></div>${lista(grupo("Não"), () => '<span class="v Não">Não</span>')}
   ${outros.length ? `<details><summary>Ausentes, abstenções e outros registros (${outros.length})</summary>${lista(outros, d => votoTag(d.votos[v.id]))}</details>` : ""}
-  <div class="hero" style="margin-top:18px"><div class="kick">Resultado na Câmara toda</div>
-  <div class="bar"><div class="s" style="width:${S / (S + N || 1) * 100}%;background:var(--ok)">${S} a favor</div><div class="n" style="width:${N / (S + N || 1) * 100}%">${N} contra</div></div></div>
+  <p class="pt" style="margin:10px 2px 0">O partido mostrado é o atual de cada deputado; a fonte não informa o partido no dia da votação.</p>
+  <div class="hero" style="margin-top:14px"><div class="kick">Resultado na Câmara inteira (todos os estados)</div>
+  <div class="bar"><div class="s" style="width:${S / (S + N || 1) * 100}%;background:var(--ok)">${S} sim</div><div class="n" style="width:${N / (S + N || 1) * 100}%">${N} não</div></div></div></section>
   ${blocoMeuVoto(uf, v, D)}
-  <button class="cta" data-share="${esc(p.nome)}" style="margin-top:14px">Compartilhar resultado</button>
-  <details><summary>Texto oficial e outras votações deste projeto</summary><p class="oficial">${esc(limpa(v.ementa || v.descricao))}</p>${gdef(siglaDe(p.nome)) ? `<p class="pt"><b>O que é ${esc(siglaDe(p.nome))}?</b> ${esc(gdef(siglaDe(p.nome)))}</p>` : ""}${p.vs.filter(x => x !== v).map(x => `<div class="row"><span class="pt">${dataBR(x.data)} · ${esc(x.descricao)}</span></div>`).join("")}</details>
-  <p class="fonte"><b>Fonte oficial:</b> <a href="https://www.camara.leg.br/proposicoesWeb/fichadetramitacao?idProposicao=${esc(idProposicao(p))}" target="_blank" rel="noopener">a proposta e as votações no site da Câmara</a> · Votos: Dados Abertos da Câmara</p>
-  ${p.info?.fontes ? `<p class="fonte"><b>Fontes da explicação:</b> ${p.info.fontes.map(f => `<a href="${esc(f.url)}" target="_blank" rel="noopener">${esc(f.nome)}</a>`).join(", ")}</p>` : ""}
-  <p class="note">A explicação é um resumo neutro, sem opinião. Na dúvida, vale o texto oficial.</p>`;
+  <button class="cta" data-share="${esc(p.nome)}" style="margin-top:14px">Compartilhar imagem do resultado</button>
+  <section class="bloco"><h2>Fontes</h2>
+  <p class="fonte"><b>Oficial:</b> <a href="${linkOficial}" target="_blank" rel="noopener">${esc(p.nome)} e suas votações no site da Câmara</a> · Votos: Dados Abertos da Câmara (votação ${esc(v.id)})</p>
+  ${I.fontes ? `<p class="fonte"><b>Explicação baseada em:</b> ${I.fontes.map(f => `<a href="${esc(f.url)}" target="_blank" rel="noopener">${esc(f.nome)}</a>`).join(", ")}</p>` : ""}
+  <details><summary>Texto oficial e outras votações deste projeto</summary><p class="oficial">${esc(limpa(v.ementa || v.descricao))}</p>${gdef(siglaDe(p.nome)) ? `<p class="pt"><b>O que é ${esc(siglaDe(p.nome))}?</b> ${esc(gdef(siglaDe(p.nome)))}</p>` : ""}${p.vs.filter(x => x !== v).map(x => `<div class="row"><span class="pt">${dataBR(x.data)} · ${esc(x.descricao)}</span></div>`).join("")}</details></section>
+  <p class="note">A explicação é um resumo sem opinião. Na dúvida, vale o texto oficial.</p>`;
   scrollTo(0, 0);
 }
 
@@ -264,10 +352,10 @@ function blocoMeuVoto(uf, v, D) {
   return `<div class="hero" id="meuvoto" style="margin-top:16px"><div class="kick">E você?</div>
   <h3 style="margin:4px 0 10px">Se você fosse deputado, como votaria?</h3>
   <div class="chips">${["Sim", "Não"].map(o => `<button class="chip" aria-selected="${eu === o}" data-meu="${esc(v.id)}|${o}">Eu votaria ${o}</button>`).join("")}</div>
-  ${eu ? `<div class="meures"><div style="font-size:19px;margin:10px 0 6px">✅ Você votou <b>${esc(eu).toUpperCase()}</b></div>
+  ${eu ? `<div class="meures"><div style="font-size:19px;margin:10px 0 6px">Você votou <b>${esc(eu).toUpperCase()}</b></div>
     <div class="kpis" style="margin:8px 0"><div class="kpi"><b style="color:var(--ok)">${iguais.length}</b><span>deputados de ${uf} votaram igual a você</span></div><div class="kpi"><b style="color:var(--nao)">${dif.length}</b><span>votaram diferente</span></div></div>
-    <details><summary>👍 Votaram igual a você (${iguais.length})</summary>${mini(iguais)}</details>
-    <details><summary>👎 Votaram diferente (${dif.length})</summary>${mini(dif)}</details>
+    <details><summary>Votaram igual a você (${iguais.length})</summary>${mini(iguais)}</details>
+    <details><summary>Votaram diferente (${dif.length})</summary>${mini(dif)}</details>
     <p class="pt" style="margin:10px 0 0">Seu voto fica guardado só no seu celular. Vote em outros projetos e, na página de cada deputado, veja em quantos vocês concordam.</p></div>`
   : `<p class="pt" style="margin:6px 0 0">Vote e veja na hora quais deputados de ${NOMES[uf]} pensam igual a você. Seu voto fica só no seu celular.</p>`}</div>`;
 }
@@ -333,13 +421,17 @@ async function abaPoliticos(uf, D) {
   <div class="sec">Deputados estaduais</div><div class="vazio">Os deputados estaduais de ${esc(NOMES[uf])} ainda não estão no app.</div>`;
 }
 
+const ateQuando = D => { const ms = new Set(); for (const x of D.deputados) Object.keys(x.gastos?.porMes || {}).forEach(m => ms.add(+m)); const u = Math.max(0, ...ms); return u ? `${MESES_L[u]} de ${D.ano}` : `${D.ano}`; };
+const mesAberto = D => { const h = new Date(), ms = new Set(); for (const x of D.deputados) Object.keys(x.gastos?.porMes || {}).forEach(m => ms.add(+m)); return D.ano === h.getFullYear() && ms.has(h.getMonth() + 1) ? `${MESES_L[h.getMonth() + 1][0].toUpperCase() + MESES_L[h.getMonth() + 1].slice(1)} ainda não terminou, então o valor desse mês ainda pode subir. ` : ""; };
 const MESES_L = ["", "janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
 const periodoGastos = (D, d) => { const ms = new Set(); for (const x of d ? [d] : D.deputados) Object.keys(x.gastos?.porMes || {}).forEach(m => ms.add(+m)); const l = [...ms].filter(Boolean).sort((a, b) => a - b); return l.length ? (l[0] === l[l.length - 1] ? `${MESES_L[l[0]]} de ${D.ano}` : `${MESES_L[l[0]]} a ${MESES_L[l[l.length - 1]]} de ${D.ano}`) : `${D.ano}`; };
 async function abaGastos(uf, D) {
   const r = [...D.deputados].sort((a, b) => b.gastos.total - a.gastos.total), max = r[0]?.gastos.total || 1;
   return `<p class="lead" style="margin-top:12px">Cada deputado federal recebe uma verba mensal para custos do trabalho: combustível, passagens, escritório, divulgação. Veja quanto cada um de ${NOMES[uf]} gastou, do maior para o menor.</p>
   <div class="sec">Total gasto de ${periodoGastos(D)}</div>
-  <div class="card">${r.map((d, i) => `<a class="rk" href="#${uf}/g/${d.id}"><b>${i + 1}º</b><span><span class="nm" style="font-size:15px">${esc(d.nome)}</span> <span class="pt">${esc(d.partido)}</span><div class="t"><i style="width:${d.gastos.total / max * 100}%"></i></div></span><span>${brl(d.gastos.total)}</span></a>`).join("")}</div>`;
+  <p class="pt" style="margin:-4px 2px 10px">Os registros vão até ${esc(ateQuando(D))}. ${mesAberto(D)}Todos aqui são do mesmo período, por isso dá pra comparar.</p>
+  <div class="card">${r.map((d, i) => `<a class="rk" href="#${uf}/g/${d.id}"><b>${i + 1}º</b><span><span class="nm" style="font-size:15px">${esc(d.nome)}</span> <span class="pt">${esc(d.partido)}</span><div class="t"><i style="width:${d.gastos.total / max * 100}%"></i></div></span><span>${d.gastos?.porMes && Object.keys(d.gastos.porMes).length ? brl(d.gastos.total) : "sem registro"}</span></a>`).join("")}</div>
+  <p class="note">Verba de custos do mandato (Cota Parlamentar): combustível, passagens, aluguel de escritório, divulgação e outros gastos do trabalho. Não é o salário. Fonte: Dados Abertos da Câmara.</p>`;
 }
 
 let eleAno = "2026", cidAba = null, buscaCand = "";
@@ -391,7 +483,8 @@ const PROP = ["vereador", "depFederal", "depEstadual"];
 let propAba = "cand";
 const lerCid = (uf, ano) => { try { return localStorage.getItem(`cid${ano}${uf}`) || ""; } catch (e) { return ""; } };
 const salvarCid = (uf, ano, cd) => { try { localStorage.setItem(`cid${ano}${uf}`, cd || ""); } catch (e) {} };
-const opcao = (href, ic, tit, sub, off) => off ? `<div class="opcao off"><span class="ic">${ic}</span><b>${tit}</b><span>${sub}</span></div>` : `<a class="opcao" href="${href}"><span class="ic">${ic}</span><b>${tit}</b><span>${sub}</span></a>`;
+const icOp = ic => EMO[ic] ? svg(EMO[ic]) : ic;
+const opcao = (href, ic, tit, sub, off) => (ic = icOp(ic), off) ? `<div class="opcao off"><span class="ic">${ic}</span><b>${tit}</b><span>${sub}</span></div>` : `<a class="opcao" href="${href}"><span class="ic">${ic}</span><b>${tit}</b><span>${sub}</span></a>`;
 
 async function abaEleicoes(uf) {
   return `<p class="pt" style="margin-top:8px">Os eleitos em 2026 tomam posse em 1º de fevereiro de 2027.</p><p class="lead">Qual eleição você quer ver?</p><div class="opc">
@@ -541,7 +634,7 @@ async function deputado(uf, id) {
   const votouG = comOri.filter(v => ["Sim", "Não"].includes(d.votos[v.id]));
   const comG = votouG.filter(v => v.governo === d.votos[v.id]).length, contraG = votouG.length - comG, faltG = comOri.length - votouG.length;
   const pG = votouG.length ? Math.round(comG / votouG.length * 100) : null;
-  const termo = `<div class="hero"><div class="kick">🌡️ Termômetro: com ou contra o governo</div>${pG == null ? `<p style="margin:8px 0 0">Ainda não há votações com orientação do governo.</p>` : `
+  const termo = `<div class="hero"><div class="kick">Termômetro: com ou contra o governo</div>${pG == null ? `<p style="margin:8px 0 0">Ainda não há votações com orientação do governo.</p>` : `
     <div class="big" style="margin-top:6px">${pG}% <span style="font-size:18px">das vezes votou com o governo</span></div>
     <div class="kpis" style="margin:12px 0"><div class="kpi"><b>${comG}</b><span>votou com o governo</span></div><div class="kpi"><b>${contraG}</b><span>votou contra o governo</span></div><div class="kpi"><b>${faltG}</b><span>faltou ou não votou</span></div></div>
     <div class="termo neutro"><i style="left:${100 - pG}%"></i></div><div class="legend"><span>Com o governo</span><span>Contra o governo</span></div>
@@ -549,6 +642,7 @@ async function deputado(uf, id) {
   const card = (num, txt) => `<div class="stat"><div class="big" style="font-size:32px">${num}</div><div class="pt">${txt}</div></div>`;
   $("app").innerHTML = `<a class="back" href="#${uf}/politicos">← Seus políticos</a>
   <div class="ph">${foto(d)}<div><div class="nm" style="font-size:24px">${esc(d.nome)}</div><div class="pt">Deputado(a) federal · ${esc(d.partido)} · ${uf}</div></div></div>
+  <div class="acoes" style="margin-bottom:12px">${botaoSeguir("d" + d.id, uf, d.nome)}${botaoLink(d.nome)}</div>
   ${termo}
   <div class="stats" style="margin-top:12px">
     ${card(pct(votou, VOT.length), `votou em ${votou} das ${VOT.length} últimas votações nominais`)}
@@ -556,15 +650,15 @@ async function deputado(uf, id) {
   </div>
   <div class="hero" style="margin-top:14px"><div class="kick">Você e ${esc(d.nome.split(" ")[0])}</div>
   ${emComum.length ? `<p style="margin:6px 0 0;font-size:18px">Vocês concordaram em <b>${concorda} de ${emComum.length}</b> projetos.</p>` : `<p style="margin:6px 0 0">Diga como você votaria nos projetos da aba Votações e veja aqui se você concorda com este deputado.</p>`}</div>
-  <details class="aba"><summary><span>🗳️ Como votou nos projetos <span class="pt">(${ps.filter(p => d.votos[p.principal.id]).length})</span></span></summary>
-  <p class="pt" style="margin:0 0 6px">Toque num projeto para ver a explicação, se é bom ou ruim e quem votou a favor e contra.</p>
+  <details class="aba"><summary><span>Como votou nos projetos <span class="pt">(${ps.filter(p => d.votos[p.principal.id]).length})</span></span></summary>
+  <p class="pt" style="margin:0 0 6px">Toque num projeto para ver o que muda, se já está valendo e quem votou Sim e Não.</p>
   <div class="card" style="box-shadow:none">${ps.map(p => { const vd = d.votos[p.principal.id], gv = p.principal.governo, ladoG = ["Sim", "Não"].includes(gv) && ["Sim", "Não"].includes(vd) ? (gv === vd ? "com o governo" : "contra o governo") : "";
-    return `<a class="row" href="#${uf}/p/${slug(p.nome)}/${d.id}" style="text-decoration:none"><span>${p.info?.veredito ? `<span class="pt">${VEREDITO[p.info.veredito][0]} ${esc(VEREDITO[p.info.veredito][1])}</span><br>` : ""}<b style="white-space:normal">${esc(p.info?.apelido || p.nome)}</b><br><span class="pt">${dataBR(p.principal.data)} · ${esc(p.nome)}${ladoG ? ` · votou ${ladoG}` : ""}${eu[p.principal.id] ? ` · você: ${esc(eu[p.principal.id])}` : ""}</span></span>${votoTag(vd)}</a>`; }).join("") || '<div class="pt" style="padding:14px 0">Sem votações recentes.</div>'}</div></details>
-  <details class="aba"><summary><span>💰 Emendas pras cidades</span></summary><div id="emendas" data-tipo="d" data-id="${d.id}" data-nome="${esc(d.nome)}"><p class="pt">Carregando…</p></div></details>
-  <details class="aba"><summary><span>📝 Projetos que assinou <span class="pt">(${pj.total})</span></span></summary>
+    return `<a class="row" href="#${uf}/p/${slug(p.nome)}/${d.id}" style="text-decoration:none"><span>${p.info?.area ? `<span class="pt">${esc(p.info.area)}</span><br>` : ""}<b style="white-space:normal">${esc(p.info?.apelido || p.nome)}</b><br><span class="pt">${dataBR(p.principal.data)} · ${esc(p.nome)}${ladoG ? ` · votou ${ladoG}` : ""}${eu[p.principal.id] ? ` · você: ${esc(eu[p.principal.id])}` : ""}</span></span>${votoTag(vd)}</a>`; }).join("") || '<div class="pt" style="padding:14px 0">Sem votações recentes.</div>'}</div></details>
+  <details class="aba"><summary><span>Emendas para as cidades</span></summary><div id="emendas" data-tipo="d" data-id="${d.id}" data-nome="${esc(d.nome)}"><p class="pt">Carregando…</p></div></details>
+  <details class="aba"><summary><span>Projetos que assinou <span class="pt">(${pj.total})</span></span></summary>
   <p class="pt">${Object.entries(pj.porTipo).map(([t, q]) => `${q} ${esc(t)}`).join(" · ") || "Nenhum"}. Conta também os projetos que ele só assinou junto com outros deputados (PEC precisa de muitas assinaturas).</p>
   <div class="card" style="box-shadow:none">${pj.ultimos.map(x => `<a class="row" style="display:block" href="https://www.camara.leg.br/propostas-legislativas/${esc(x.id)}" target="_blank" rel="noopener"><b>${esc(x.nome)}</b> <span class="pt">· ${dataBR(x.data)}</span><br><span class="pt">${esc(limpa(x.ementa).slice(0, 180))}</span></a>`).join("") || '<div class="pt" style="padding:14px 0">Nenhum projeto.</div>'}</div></details>
-  <a class="cta" href="#${uf}/g/${d.id}" style="margin-top:22px">💸 Ver os gastos de ${esc(d.nome.split(" ")[0])} (${brl(g.total)} em ${D.ano})</a>`;
+  <a class="cta" href="#${uf}/g/${d.id}" style="margin-top:22px">Ver os gastos de ${esc(d.nome.split(" ")[0])} (${brl(g.total)} de ${periodoGastos(D, d)})</a>`;
   ligarEmendas(uf);
   scrollTo(0, 0);
 }
@@ -606,7 +700,8 @@ async function ligarEmendas(uf) {
     ${cidades.length ? `<div class="sec" style="margin-top:6px">Quanto cada cidade recebeu</div>${busca ? `<input type="search" id="qe" placeholder="Digite o nome da sua cidade">` : ""}
     <div id="le" class="card" style="box-shadow:none">${cidades.slice(0, busca ? LIM : cidades.length).map(lin).join("")}</div>
     ${busca && cidades.length > LIM ? `<p class="pt" id="lemais">Mostrando as ${LIM} cidades que mais receberam. Digite acima o nome da sua cidade.</p>` : ""}` : ""}
-    ${outros.length ? `<h4 style="margin:14px 0 6px">💸 Dinheiro sem uma cidade certa</h4><div class="card" style="box-shadow:none">${outros.map(linOutro).join("")}</div>` : ""}
+    ${outros.length ? `<h4 style="margin:14px 0 6px">Dinheiro sem uma cidade certa</h4><div class="card" style="box-shadow:none">${outros.map(linOutro).join("")}</div>` : ""}
+    <p class="pt" style="margin:10px 0 0">"Já recebeu" e "já saiu" mostram dinheiro pago. Isso não prova que a obra ou o serviço foi entregue. A fonte não traz o valor que foi só indicado pelo parlamentar.</p>
     <p class="fonte">Fonte: Portal da Transparência (CGU). Só as emendas que ${nome} fez sozinho. As emendas feitas em grupo, junto com outros políticos, não entram aqui.</p>`;
     if (busca) $("qe").addEventListener("input", e => { const k = sem(e.target.value.trim()); const achou = c => sem(c.m).includes(k) || (c.sub || []).some(x => sem(x.m).includes(k)); const r = k ? cidades.filter(achou) : cidades.slice(0, LIM); const extra = k ? outros.filter(c => (c.sub || []).some(x => sem(x.m).includes(k))) : []; $("le").innerHTML = r.map(lin).join("") + extra.map(c => c.sub.filter(x => sem(x.m).includes(k)).map(x => `<div class="row"><span><b>${nomeCid(x)}</b><br><span class="pt">recebeu de uma emenda para várias cidades</span></span><span>${brl(x.v)}</span></div>`).join("")).join("") || `<div class="pt" style="padding:12px 0">${nome} não mandou emenda para essa cidade neste mandato.</div>`; const m = $("lemais"); if (m) m.hidden = !!k; });
   };
@@ -616,7 +711,7 @@ async function ligarEmendas(uf) {
 function termoSen(s) {
   const g = s.governo; if (!g || !g.total) return "";
   const vot = g.com + g.contra, pG = vot ? Math.round(g.com / vot * 100) : null;
-  return `<div class="hero"><div class="kick">🌡️ Termômetro: com ou contra o governo</div>${pG == null ? `<p style="margin:8px 0 0">Ainda não votou em nenhuma votação com orientação do governo.</p>` : `
+  return `<div class="hero"><div class="kick">Termômetro: com ou contra o governo</div>${pG == null ? `<p style="margin:8px 0 0">Ainda não votou em nenhuma votação com orientação do governo.</p>` : `
     <div class="big" style="margin-top:6px">${pG}% <span style="font-size:18px">das vezes votou com o governo</span></div>
     <div class="kpis" style="margin:12px 0"><div class="kpi"><b>${g.com}</b><span>votou com o governo</span></div><div class="kpi"><b>${g.contra}</b><span>votou contra o governo</span></div><div class="kpi"><b>${g.faltou}</b><span>faltou ou não votou</span></div></div>
     <div class="termo neutro"><i style="left:${100 - pG}%"></i></div><div class="legend"><span>Com o governo</span><span>Contra o governo</span></div>
@@ -631,13 +726,38 @@ async function senador(uf, id) {
   const tag = v => /^Sim$/i.test(v) ? '<span class="v Sim">Sim</span>' : /^N(ã|a)o$/i.test(v) ? '<span class="v Não">Não</span>' : /^Presente/i.test(v) ? '<span class="v tag">Presente</span>' : /Abst/i.test(v) ? '<span class="v tag">Absteve</span>' : /^Votou$/i.test(v) ? '<span class="v tag">Votou (secreto)</span>' : `<span class="v tag">${esc(String(v || "—").slice(0, 22))}</span>`;
   $("app").innerHTML = `<a class="back" href="#${uf}/politicos">← Seus políticos</a>
   <div class="ph">${foto(s)}<div><div class="nm" style="font-size:24px">${esc(s.nome)}</div><div class="pt">Senador(a) · ${esc(s.partido)} · ${uf}</div></div></div>
+  <div class="acoes" style="margin-bottom:12px">${botaoSeguir("s" + s.id, uf, s.nome)}${botaoLink(s.nome)}</div>
   ${s.totalVotacoes ? `<div class="stats"><div class="stat"><div class="big" style="font-size:32px">${Math.round((s.participou || 0) / s.totalVotacoes * 100)}%</div><div class="pt">votou em ${s.participou} das ${s.totalVotacoes} votações nominais do Senado em ${D.ano}</div></div></div>` : ""}
   ${termoSen(s)}
-  <details class="aba" style="margin-top:18px"><summary><span>🗳️ Como votou no Senado <span class="pt">(${vs.length})</span></span></summary>
+  <details class="aba" style="margin-top:18px"><summary><span>Como votou no Senado <span class="pt">(${vs.length})</span></span></summary>
   <div class="card" style="box-shadow:none">${vs.map(v => `<div class="row"><span><b style="white-space:normal">${esc(v.materia || "Votação")}</b> <span class="pt">· ${dataBR(v.data)}${v.resultado ? " · " + esc(v.resultado.toLowerCase()) : ""}${v.secreta ? " · votação secreta" : ""}</span><br><span class="pt">${esc(limpa(v.ementa).slice(0, 160))}</span></span>${tag(v.voto)}</div>`).join("") || '<div class="pt" style="padding:14px 0">As votações deste senador aparecem na próxima atualização diária.</div>'}</div></details>
-  <details class="aba"><summary><span>💰 Emendas pras cidades</span></summary><div id="emendas" data-tipo="s" data-id="${s.id}" data-nome="${esc(s.nome)}"><p class="pt">Carregando…</p></div></details>
+  <details class="aba"><summary><span>Emendas para as cidades</span></summary><div id="emendas" data-tipo="s" data-id="${s.id}" data-nome="${esc(s.nome)}"><p class="pt">Carregando…</p></div></details>
   <p class="note">Fonte: Dados Abertos do Senado Federal. "Votou" aparece em votações secretas, quando o voto não é divulgado.</p>`;
   ligarEmendas(uf);
+  scrollTo(0, 0);
+}
+
+let buscaG = "";
+async function paginaBusca(uf) {
+  menu(uf, "");
+  const D = await json(`dados/uf/${uf}.json`), ps = projetos();
+  $("app").innerHTML = `<a class="back" href="#${uf}/noticias">← Início</a><h1>Buscar</h1>
+  <label class="lbl" for="qb">Nome do político, assunto ou número do projeto</label>
+  <input type="search" id="qb" value="${esc(buscaG)}" placeholder="Ex.: Gayer, MEI, PL 2942" autocomplete="off">
+  <div id="rb"></div>`;
+  const mostra = () => {
+    const k = semAcento(buscaG.trim()); if (k.length < 2) { $("rb").innerHTML = `<p class="pt">Digite pelo menos 2 letras. A busca olha os políticos de ${esc(NOMES[uf])}, os projetos votados e as notícias.</p>`; return; }
+    const num = k.replace(/\D/g, "");
+    const pol = [...D.senadores.map(x => ({...x, t: "s", cargo: "Senado"})), ...D.deputados.map(x => ({...x, t: "d", cargo: "Câmara"}))].filter(x => semAcento(x.nome + " " + x.partido).includes(k));
+    const prj = ps.filter(p => semAcento([p.nome, p.info?.apelido, p.info?.area, p.info?.muda, p.info?.oque, p.principal.ementa].join(" ")).includes(k) || (num.length >= 2 && p.nome.replace(/\D/g, "").startsWith(num))).slice(0, 30);
+    const nts = noticiasDe(uf, "todas").filter(n => semAcento([n.titulo, n.impacto, n.tema, n.aconteceu].join(" ")).includes(k));
+    $("rb").innerHTML = (pol.length ? `<div class="sec">Políticos <span>${pol.length}</span></div><div class="list">${pol.map(x => `<a class="dep" href="#${uf}/${x.t}/${x.id}">${foto(x)}<span><span class="nm">${esc(x.nome)}</span><br><span class="pt">${esc(x.partido)} · ${x.cargo}</span></span><span class="v tag">Ver</span></a>`).join("")}</div>` : "")
+      + (prj.length ? `<div class="sec">Projetos votados <span>${prj.length}</span></div><div class="card">${prj.map(p => `<a class="row" href="#${uf}/p/${slug(p.nome)}" style="text-decoration:none"><span><b style="white-space:normal">${esc(p.info?.apelido || p.nome)}</b><br><span class="pt">${esc(p.nome)} · ${esc(situacaoProj(p))}</span></span><span class="v tag">Ver</span></a>`).join("")}</div>` : "")
+      + (nts.length ? `<div class="sec">Notícias <span>${nts.length}</span></div>${nts.map(n => cartaoNoticia(uf, n, "todas")).join("")}` : "")
+      || `<div class="vazio">Nada encontrado para “${esc(buscaG)}”. Tente outra palavra, o sobrenome do político ou só o número do projeto.</div>`;
+  };
+  $("qb").addEventListener("input", e => { buscaG = e.target.value; mostra(); });
+  mostra(); $("qb").focus();
   scrollTo(0, 0);
 }
 
@@ -680,6 +800,7 @@ async function rota() {
     const h = location.hash.slice(1);
     if (h === "sugestao") return sugestao();
     if (h === "dic") return glossario(lembrado());
+    if (h === "busca") { const u = lembrado(); if (NOMES[u]) { location.replace(`#${u}/busca`); return; } return home(); }
     if (!h) { const u = lembrado(); if (NOMES[u]) { location.replace(`#${u}/noticias`); return; } return home(); }
     const [uf, tipo, id] = h.split("/");
     if (!NOMES[uf]) return home();
@@ -692,13 +813,14 @@ async function rota() {
     if (tipo === "s") return senador(uf, id);
     if (tipo === "p") return paginaProjeto(uf, unslug(id), h.split("/")[3]);
     if (tipo === "glossario") return glossario(uf);
+    if (tipo === "busca") return paginaBusca(uf);
     if (tipo === "el") return eleicao(uf, h.split("/").slice(2));
     if (tipo === "cidade") { const [, , ano, cd] = h.split("/"); salvarCid(uf, ano, cd); location.replace(`#${uf}/el/${ano}`); return; }
     await render(uf, tipo || "noticias");
     scrollTo(0, 0);
   } catch (e) {
     console.error(e);
-    $("app").innerHTML = `<div class="err">Não consegui carregar os dados agora. Tente de novo em alguns minutos.</div>`;
+    $("app").innerHTML = `<div class="err"><p style="margin:0 0 12px">Não consegui carregar os dados agora. Pode ser a sua internet ou uma falha momentânea no site.</p><button class="cta" onclick="location.reload()">Tentar de novo</button></div>`;
   }
 }
 
@@ -711,6 +833,12 @@ document.addEventListener("click", e => {
   if (an) { eleAno = an.dataset.ano; rota(); return; }
   const cb = e.target.closest("[data-cab]");
   if (cb) { cidAba = cb.dataset.cab; buscaCand = ""; rota(); return; }
+  const sg = e.target.closest("[data-seguir]");
+  if (sg) { const [k, u, nome] = sg.dataset.seguir.split("|"), l = seguidos(); if (l[k]) { delete l[k]; avisar("Você deixou de acompanhar " + nome + "."); } else { l[k] = {uf: u, nome}; avisar("Pronto! " + nome + " aparece no Início, em “Você acompanha”."); } gravarJ("seguindo", l); sg.outerHTML = botaoSeguir(k, u, nome); return; }
+  const sv = e.target.closest("[data-salvar]");
+  if (sv) { const [nome, u] = sv.dataset.salvar.split("|"), l = salvos(); if (l[nome]) { delete l[nome]; avisar("Projeto removido dos salvos."); } else { l[nome] = {uf: u}; avisar("Projeto salvo. Ele aparece no Início, em “Você acompanha”."); } gravarJ("salvos", l); sv.outerHTML = botaoSalvar(nome, u); return; }
+  const lk = e.target.closest("[data-link]");
+  if (lk) { compartilharLink(lk.dataset.link); return; }
   const es = e.target.closest("[data-escolhe]");
   if (es) lembrar(es.dataset.escolhe);
   const ci = e.target.closest("[data-cid]");
@@ -723,7 +851,7 @@ document.addEventListener("click", e => {
   if (sh) { compartilhar(location.hash.slice(1).split("/")[0], sh.dataset.share); }
 });
 document.addEventListener("change", e => { if (e.target.matches("[data-ir]") && e.target.value) location.hash = e.target.value; });
-addEventListener("hashchange", () => { busca = ""; buscaGasto = ""; buscaDic = ""; filtroVoto = "todos"; cidAba = null; propAba = "cand"; areaSel = ""; buscaCand = ""; rota(); });
+addEventListener("hashchange", () => { buscaG = location.hash.endsWith("/busca") ? buscaG : ""; busca = ""; buscaGasto = ""; buscaDic = ""; filtroVoto = "todos"; cidAba = null; propAba = "cand"; areaSel = ""; buscaCand = ""; rota(); });
 json("dados/resumo.json").then(r => { $("upd").textContent = "Dados atualizados em " + new Date(r.atualizado).toLocaleString("pt-BR") + "."; }).catch(() => {});
 rota();
 }
