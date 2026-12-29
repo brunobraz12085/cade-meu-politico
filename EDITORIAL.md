@@ -18,6 +18,8 @@ O app é para quem NÃO entende de política. Tudo em linguagem do povo, curto e
 - `aconteceu`: 2–3 linhas, linguagem simples.
 - `porque`: a corrente de causa e efeito até o bolso da pessoa (ex.: dólar sobe → petróleo é cotado em dólar → diesel sobe → frete sobe → preço no mercado sobe).
 - `fontes`: nome + link. Preferir 2 fontes.
+- `votacao`: (opcional) nome do projeto exatamente como aparece nos dados (ex.: `"PLP 299/2026"`). Só colocar quando a matéria for mesmo sobre aquela votação na Câmara. Aí a matéria ganha o botão "Ver como votaram os deputados federais" do estado. Sem esse campo, o botão não aparece.
+- `tema` não aparece mais como ícone no cartão: cada cartão mostra a origem (Brasil ou o estado), a data, a manchete e a frase de impacto.
 
 **Regras fixas:**
 - Texto sempre nosso. Nunca copiar trecho nem foto da matéria.
