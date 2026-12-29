@@ -80,7 +80,8 @@ const semAcento = t => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]
 function home() {
   menu(null);
   const salvo = lembrado();
-  const botoes = k => Object.keys(NOMES).filter(u => !k || semAcento(u + " " + NOMES[u]).includes(k)).map(u => `<a class="uf${u === salvo ? " on" : ""}" href="#${u}/noticias" data-escolhe="${u}"><b>${u}</b><span>${NOMES[u]}</span></a>`).join("");
+  const nota = (u, k) => !k ? 0 : semAcento(u) === k ? 1 : semAcento(NOMES[u]).startsWith(k) ? 2 : semAcento(NOMES[u]).split(" ").some(w => w.startsWith(k)) ? 3 : semAcento(u + " " + NOMES[u]).includes(k) ? 4 : 9;
+  const botoes = k => Object.keys(NOMES).filter(u => nota(u, k) < 9).sort((x, y) => nota(x, k) - nota(y, k)).map(u => `<a class="uf${u === salvo ? " on" : ""}" href="#${u}/noticias" data-escolhe="${u}"><b>${u}</b><span>${NOMES[u]}</span></a>`).join("");
   $("app").innerHTML = `<div class="intro"><div class="ilogo">?</div><h1>Cadê Meu Político?</h1>
   <p class="lead" style="font-size:18px">Veja como seu representante votou e o que estava em jogo, explicado na língua do povo.</p>
   <label class="lbl" for="quf">Escolha o seu estado</label>
