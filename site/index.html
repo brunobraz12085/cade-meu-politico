@@ -174,16 +174,35 @@ details.aba[open]>summary{border-bottom:1px solid var(--line);margin-bottom:10px
 .meures details{box-shadow:none}
 @keyframes pisca{0%{box-shadow:0 0 0 0 rgba(201,162,39,.7)}100%{box-shadow:0 0 0 14px rgba(201,162,39,0)}}
 .pisca{animation:pisca 1.2s ease-out 2}
+/* v25: notícias, seletor de estado, navegação */
+.news h3 a{color:inherit;text-decoration:none}
+.news h3{font-size:21px;margin:6px 0 8px}
+.news .imp{margin:0 0 10px;color:var(--mute);font-size:15.5px;line-height:1.45}
+.lermais{display:inline-flex;align-items:center;min-height:44px;font-weight:700;color:var(--sim);text-decoration:none}
+.news{margin-bottom:16px}
+a.chip{text-decoration:none;display:inline-flex;align-items:center}
+.texto{font-size:17px;line-height:1.6;margin:0 0 6px}
+.fontes{margin-top:18px;border-top:1px solid var(--line);padding-top:6px}
+.votinfo{margin-top:12px}
+.votinfo .row{align-items:start}
+.uf.on{border-color:var(--navy2);box-shadow:0 0 0 2px var(--navy2)}
+.ufpill{max-width:46vw;overflow:hidden;text-overflow:ellipsis;min-height:40px}
+.bnav a{position:relative;min-height:48px}
+.bnav a.on{color:var(--ink);font-weight:800}
+.bnav a.on::before{content:"";position:absolute;top:0;left:22%;right:22%;height:3px;border-radius:0 0 3px 3px;background:var(--navy2)}
+@media (prefers-color-scheme:dark){.bnav a.on::before{background:var(--gold)}}
+@media (max-width:360px){.bnav a{font-size:10px}.bnav a svg{width:22px;height:22px}}
+@media (max-width:440px){.top .logo span{display:none}}
 footer{font-size:12.5px;color:var(--mute);padding:22px 0 8px;border-top:1px solid var(--line);margin-top:34px}
 </style>
 </head>
 <body>
-<div class="top"><div class="in"><a class="hback" id="hback" href="#inicio" hidden aria-label="Voltar">←</a><a class="logo" href="#inicio"><i>?</i><span>Cadê Meu <b>Político</b></span></a><a class="hbtn push" href="#dic" aria-label="Dicionário da política" title="Dicionário">📖</a><a class="hbtn" href="#sugestao" aria-label="Dar uma sugestão" title="Sugestão">💬</a><a class="ufpill" id="ufpill" href="#inicio" aria-label="Trocar estado" hidden></a></div></div>
+<div class="top"><div class="in"><a class="hback" id="hback" href="#inicio" hidden aria-label="Voltar">←</a><a class="logo" href="#"><i>?</i><span>Cadê Meu <b>Político</b></span></a><a class="hbtn push" href="#dic" aria-label="Dicionário da política" title="Dicionário">📖</a><a class="hbtn" href="#sugestao" aria-label="Dar uma sugestão" title="Sugestão">💬</a><a class="ufpill" id="ufpill" href="#inicio" aria-label="Trocar estado" hidden></a></div></div>
 <div class="wrap">
   <main id="app"><p class="pt" style="padding-top:20px">Carregando…</p></main>
   <footer>Dados oficiais da Câmara dos Deputados, do Senado Federal e do TSE, atualizados todo dia. Um projeto de Bruno Braz. <span id="upd"></span><a href="#sugestao" class="chip" style="display:inline-flex;margin-top:14px;text-decoration:none">💬 Dar uma sugestão pro app</a></footer>
 </div>
 <nav class="bnav" id="bnav" hidden></nav>
-<script src="app.js?v=24"></script>
+<script src="app.js?v=25"></script>
 </body>
 </html>
