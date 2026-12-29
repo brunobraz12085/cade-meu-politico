@@ -319,7 +319,8 @@ async function paginaProjeto(uf, nome, depId) {
   ${caixaDep}
   ${bloco("O que está acontecendo", `<p class="texto">${esc(I.oque || limpa(v.ementa || v.descricao))}</p>${I.detalhe ? `<p class="pt">${esc(I.detalhe)}</p>` : ""}`)}
   ${bloco("Quem é afetado", I.afetados ? (Array.isArray(I.afetados) ? itens(I.afetados) : `<p class="texto">${esc(I.afetados)}</p>`) : "")}
-  ${bloco("O que muda na prática", `<p class="texto">${I.muda ? esc(I.muda) : "Ainda não temos a explicação simples deste projeto. Veja o texto oficial em Fontes."}</p>`)}
+  ${bloco("O que o projeto diz", `<p class="texto">${I.muda ? esc(I.muda) : "Ainda não temos a explicação simples deste projeto. Veja o texto oficial em Fontes."}</p>`)}
+  ${bloco("Na prática, o que pode acontecer", I.napratica ? itens(I.napratica) + `<p class="pt" style="margin:6px 2px 0">São efeitos possíveis no dia a dia, além do que está escrito no texto. Ninguém garante que todos vão acontecer.</p>` : "")}
   ${bloco("O que pode melhorar", itens(I.melhora))}
   ${bloco("O que pode piorar", itens(I.piora))}
   ${bloco("Já está valendo?", `<p class="texto">${valendo}</p>`)}
